@@ -17,6 +17,8 @@ import environ
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
+from modules.core.theme import DEFAULT_BRAND_COLOR, BrandColorError, css_scale
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -51,6 +53,7 @@ env = environ.Env(
     DEFAULT_FROM_EMAIL=(str, "webmaster@localhost"),
     SITE_URL=(str, "http://127.0.0.1:8000"),
     SITE_NAME=(str, "Django Boilerplate"),
+    BRAND_COLOR=(str, DEFAULT_BRAND_COLOR),
 )
 
 # Read .env (or the file named by DJANGO_ENV_FILE). Real environment variables win.
@@ -314,6 +317,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 SITE_URL = env("SITE_URL").rstrip("/")
 SITE_NAME = env("SITE_NAME")
 
+# One value rebrands the site, the admin, and email: a hex color ("#e11d48") or a hue ("237").
+BRAND_COLOR = env("BRAND_COLOR")
+try:
+    BRAND_SCALE = css_scale(BRAND_COLOR)
+except BrandColorError as error:
+    raise ImproperlyConfigured(str(error)) from None
+
 if email_backend == "smtp" and EMAIL_USE_TLS and EMAIL_USE_SSL:
     raise ImproperlyConfigured("EMAIL_USE_TLS and EMAIL_USE_SSL cannot both be enabled.")
 
@@ -373,7 +383,7 @@ UNFOLD = {
     else "[PROD] ",  # prefix for environment name in header
     "BORDER_RADIUS": "6px",
     "COLORS": {
-        # Same scales as modules/core/static/core/css/tokens.css. No purple or violet hues.
+        # "base" matches the slate scale in modules/core/static/core/css/tokens.css.
         "base": {  # survey slate
             "50": "oklch(98.4% .003 240)",
             "100": "oklch(96.4% .005 240)",
@@ -387,19 +397,7 @@ UNFOLD = {
             "900": "oklch(21.4% .02 240)",
             "950": "oklch(14.6% .016 240)",
         },
-        "primary": {  # water
-            "50": "oklch(97.4% .013 232)",
-            "100": "oklch(94.2% .03 232)",
-            "200": "oklch(88.6% .058 232)",
-            "300": "oklch(80.5% .095 232)",
-            "400": "oklch(69.5% .125 233)",
-            "500": "oklch(59.5% .135 235)",
-            "600": "oklch(50.5% .125 237)",
-            "700": "oklch(43.5% .108 238)",
-            "800": "oklch(37% .088 239)",
-            "900": "oklch(31% .068 240)",
-            "950": "oklch(22% .048 241)",
-        },
+        "primary": dict(BRAND_SCALE),  # from BRAND_COLOR, see modules/core/theme.py
         "font": {
             "subtle-light": "var(--color-base-500)",  # text-base-500
             "subtle-dark": "var(--color-base-400)",  # text-base-400
