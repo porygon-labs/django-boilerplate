@@ -41,13 +41,12 @@ Browse the [GitHub Wiki](https://github.com/fahmiauliarahman/django-boilerplate/
 Install Python through [mise](https://mise.jdx.dev/) or your preferred version manager, then run:
 
 ```sh
-make setup
-make run
+make dev
 ```
 
-`make setup` creates `.env` from `.env.example` when missing, installs Python and dependencies, and creates a SQLite database.
+`make dev` runs `make setup`, which creates `.env` from `.env.example` when missing, installs Python and dependencies, and creates a SQLite database, then starts the server.
 It needs no Docker and no edits: development defaults cover everything, and a random `SECRET_KEY` is generated into the gitignored `.secret_key` file.
-It is safe to run again. `make dev` runs setup and starts the server in one step.
+Setup is safe to run again.
 
 Want PostgreSQL, Redis, and a Mailpit inbox instead? Run `make setup-docker`, then set `DB_BACKEND=postgres` in `.env`.
 
@@ -91,7 +90,7 @@ Add fields, then run `make makemigrations` and `make migrate`.
 
 The template intentionally leaves product decisions such as APIs, background jobs, cache usage, and social authentication to your application.
 
-See [Extend the boilerplate](docs/extending.md) for a complete feature walkthrough.
+See [Extend the boilerplate](docs/extending.md) for a complete feature walkthrough, [Configuration](docs/configuration.md) for every setting, and [Design System](docs/design-system.md) for tokens and components.
 
 ## Stack
 

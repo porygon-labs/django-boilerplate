@@ -13,13 +13,12 @@ This path runs Django on the host with live reload and SQLite. Docker is optiona
 ## Start the Project
 
 ```sh
-make setup
-make run
+make dev
 ```
 
-`make setup` creates `.env` from `.env.example` when missing, installs Python and dependencies, and creates a SQLite database.
+`make dev` runs `make setup`, which creates `.env` from `.env.example` when missing, installs Python and dependencies, and creates a SQLite database, then starts the server.
 It needs no Docker and no edits: development defaults cover everything, and a random `SECRET_KEY` is generated into the gitignored `.secret_key` file.
-It is safe to run again. `make dev` runs setup and starts the server in one step.
+Setup is safe to run again.
 
 Want PostgreSQL, Redis, and a Mailpit inbox instead? Run `make setup-docker`, then set `DB_BACKEND=postgres` in `.env`.
 
@@ -53,6 +52,14 @@ Stop the local services with `make services-down`, and start them again with `ma
 make test
 make check
 ```
+
+## Look Around
+
+- <http://127.0.0.1:8000/> is the admin.
+- <http://127.0.0.1:8000/design/> shows the [Design System](Design-System) and the settings in effect.
+- Email prints in the terminal running the server until you choose another backend.
+
+Every setting and its default is listed in [Configuration](Configuration).
 
 ## Next Step
 

@@ -6,15 +6,17 @@ This repository provides production infrastructure and conventions without presc
 
 It includes:
 
-- Django settings driven by environment variables.
-- PostgreSQL as the primary database.
+- Django settings driven by environment variables, each with a working development default.
+- SQLite for zero-setup development and PostgreSQL for production.
 - Gunicorn and Nginx deployment.
 - Local and S3-compatible file storage.
 - Django-native cache and email backend selection.
 - Package-based feature modules.
 - Health checks, structured logging, tests, and CI.
+- A design system: CSS tokens, components, and base templates shared by the account pages, error pages, email, and the admin.
 
 It deliberately does not include APIs, task queues, domain service layers, repositories, social authentication, or frontend frameworks without a product requirement.
+The design system is plain CSS and a few lines of JavaScript with no build step; adopt a frontend framework only when the product needs one.
 
 ## Provider Independence
 
@@ -36,17 +38,25 @@ Large Django modules can split models, views, admin registrations, and tests int
 Use one file per cohesive concept, not automatically one file per class.
 Add abstraction only when multiple concrete use cases establish a stable boundary.
 
+## Shared UI
+
+`modules/core` owns the design system: `static/core/css/tokens.css` defines every value, `static/core/css/app.css` the components, and `templates/base.html` the page shell.
+Feature templates extend `base.html` and reuse components rather than defining their own colors or sizes.
+See [Design System](Design-System).
+
 ## Runtime Topology
 
-Local host development runs Django directly and infrastructure through Compose.
+Local host development runs Django directly with SQLite; PostgreSQL, Redis, and Mailpit run through Compose when you opt in with `make setup-docker`.
 Local production simulation and production run Django with Gunicorn behind Nginx.
 
-PostgreSQL remains authoritative.
+In production, PostgreSQL remains authoritative.
 Redis cache entries are optional accelerators and must never be the only copy of application data.
 
 ## Related Pages
 
 - [Quick Start](Quick-Start)
+- [Configuration](Configuration)
+- [Design System](Design-System)
 - [Extending the Boilerplate](Extending-the-Boilerplate)
 - [Deployment](Deployment)
 - [Cache](Cache)

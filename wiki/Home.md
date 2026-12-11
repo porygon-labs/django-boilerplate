@@ -7,17 +7,19 @@ It serves developers learning production Django and experienced teams evaluating
 
 New to Django or this repository:
 
-1. Follow the [Quick Start](Quick-Start).
+1. Follow the [Quick Start](Quick-Start): clone, run `make dev`, done. No settings to edit.
 2. Build one complete feature with [Extending the Boilerplate](Extending-the-Boilerplate).
-3. Learn how [Email](Email) and [Caching](Cache) are selected through environment configuration.
-4. Read [Deployment](Deployment) before exposing the application publicly.
+3. Style it with the [Design System](Design-System) components instead of new CSS.
+4. Learn how [Configuration](Configuration), [Email](Email), and [Caching](Cache) are selected through the environment.
+5. Read [Deployment](Deployment) before exposing the application publicly.
 
 Already comfortable with Django:
 
 1. Review [Architecture](Architecture) for boundaries and deliberate omissions.
-2. Check [Deployment](Deployment) for container and native-host topology.
-3. Review [Cache](Cache) and [Email](Email) for backend contracts and failure behavior.
-4. Use the [Roadmap](Roadmap) to decide what belongs in the boilerplate versus an application.
+2. Scan [Configuration](Configuration) for every setting, its default, and the production safety checks.
+3. Check [Deployment](Deployment) for container and native-host topology.
+4. Review [Cache](Cache) and [Email](Email) for backend contracts and failure behavior.
+5. Use the [Roadmap](Roadmap) to decide what belongs in the boilerplate versus an application.
 
 ## Core Principle
 
@@ -31,7 +33,9 @@ This keeps local and production providers replaceable without spreading environm
 | Goal | Page |
 | --- | --- |
 | Run Django locally | [Quick Start](Quick-Start) |
+| See every setting and its default | [Configuration](Configuration) |
 | Understand project boundaries | [Architecture](Architecture) |
+| Use colors, type, and components | [Design System](Design-System) |
 | Add a complete module | [Extending the Boilerplate](Extending-the-Boilerplate) |
 | Configure caching or Redis | [Cache](Cache) |
 | Configure Mailpit or SMTP | [Email](Email) |
