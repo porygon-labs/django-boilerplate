@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+{# Rendered without context processors or a request: keep it self-contained. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Something went wrong</title>
+  <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
+</head>
+<body>
+  <main class="page page--narrow">
+    <h1>Something went wrong on our side</h1>
+    <p>The error has been logged. Try again in a minute; if it keeps happening, contact the site administrator.</p>
+    <p><a class="button" href="/">Go to home</a></p>
+  </main>
+</body>
+</html>
