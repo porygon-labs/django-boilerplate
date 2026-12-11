@@ -7,7 +7,8 @@ This template provides a practical Django foundation for local development and p
 ## Why Use This Template?
 
 - **Production-ready foundation.** Run Django behind Gunicorn and Nginx with HTTPS, secure production settings, health checks, and structured logs.
-- **Fast local setup.** Install locked dependencies with uv, use PostgreSQL from day one, and run common tasks through a small Makefile.
+- **Fast local setup.** Clone and run `make dev`: SQLite, console email, and a generated dev secret key mean nothing to configure first. Switch to PostgreSQL with one setting.
+- **A design system included.** Tokens, components, and base templates that the admin, account pages, and emails share, with a live reference at `/design/`. See [DESIGN.md](DESIGN.md).
 - **Deployment flexibility.** Ship with Docker Compose or deploy directly to a Linux host with systemd.
 - **Storage that can grow.** Keep uploads on local disk or switch to Amazon S3, Cloudflare R2, MinIO, or another S3-compatible service through environment configuration.
 - **Cache and email without provider lock-in.** Select local memory or Redis caching and console, disabled, or SMTP email through environment configuration.
@@ -31,7 +32,8 @@ Browse the [GitHub Wiki](https://github.com/fahmiauliarahman/django-boilerplate/
 - Database-aware health check endpoint
 - Structured container logging
 - Starter tests and GitHub Actions CI
-- Environment-based configuration with production security defaults
+- Environment-based configuration with working development defaults and production security checks
+- Design system: CSS tokens with light and dark modes, components, and base templates
 - Module generator for package-based Django apps
 
 ## Quick Start
@@ -43,15 +45,17 @@ make setup
 make run
 ```
 
-`make setup` creates `.env` from `.env.example` when missing, installs Python and dependencies, starts local services, and applies migrations.
-It is safe to run again.
+`make setup` creates `.env` from `.env.example` when missing, installs Python and dependencies, and creates a SQLite database.
+It needs no Docker and no edits: development defaults cover everything, and a random `SECRET_KEY` is generated into the gitignored `.secret_key` file.
+It is safe to run again. `make dev` runs setup and starts the server in one step.
+
+Want PostgreSQL, Redis, and a Mailpit inbox instead? Run `make setup-docker`, then set `DB_BACKEND=postgres` in `.env`.
 
 On Windows, run these commands inside [WSL 2](https://learn.microsoft.com/windows/wsl/install).
 The Makefile uses POSIX shell commands, so it does not run from PowerShell or `cmd`.
 Without WSL, call the Django commands directly, for example `uv run python manage.py make_module shop.product`.
 
 Open <http://127.0.0.1:8000/>.
-This runs Django on the host with live reload while PostgreSQL, Redis, Mailpit, and Adminer run in containers.
 
 Create an administrator when needed:
 

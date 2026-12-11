@@ -16,6 +16,8 @@ EMAIL_BACKEND=dummy
 EMAIL_BACKEND=smtp
 ```
 
+`console` is the default, so development email prints in the terminal running `make run`.
+
 Tests use Django's in-memory backend through `override_settings`.
 No provider-specific package is required.
 

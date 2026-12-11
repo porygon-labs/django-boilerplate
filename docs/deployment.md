@@ -23,7 +23,7 @@ make run
 ```
 
 PostgreSQL is available at `127.0.0.1:5432`, Redis at `127.0.0.1:6379`, Mailpit at <http://localhost:8025>, and Adminer at <http://localhost:8080>.
-Use `127.0.0.1` as `POSTGRES_HOST` in `.env`.
+Set `DB_BACKEND=postgres` in `.env` (the default is SQLite) and keep `127.0.0.1` as `POSTGRES_HOST`.
 The containerized `web` service overrides that value with `db` automatically.
 
 Stop local infrastructure with:
@@ -88,6 +88,7 @@ DOMAIN=example.com
 TLS_CERT_DIR=/etc/learn-django/certs
 ALLOWED_HOSTS=example.com,www.example.com
 CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
+DB_BACKEND=postgres
 POSTGRES_DB_NAME=learn_django
 POSTGRES_USER=learn_django
 POSTGRES_PASSWORD=<generate-a-long-random-value>
@@ -96,6 +97,7 @@ POSTGRES_PORT=5432
 STORAGE_PROVIDER=local
 ```
 
+Django refuses to start with `DEBUG=False` and no `SECRET_KEY`.
 Keep `.env` private and never commit it.
 
 Place the trusted certificate files from your certificate provider in `TLS_CERT_DIR` on the server:
@@ -209,6 +211,7 @@ DEBUG=False
 SECRET_KEY=<generate-a-long-random-value>
 ALLOWED_HOSTS=example.com,www.example.com
 CSRF_TRUSTED_ORIGINS=https://example.com,https://www.example.com
+DB_BACKEND=postgres
 POSTGRES_DB_NAME=learn_django
 POSTGRES_USER=learn_django
 POSTGRES_PASSWORD=<generate-a-long-random-value>
