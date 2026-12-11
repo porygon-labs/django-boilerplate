@@ -27,12 +27,15 @@ urlpatterns = [
     path("health/", health, name="health"),
     path(
         "accounts/reset/<uidb64>/<token>/",
-        auth_views.PasswordResetConfirmView.as_view(),
+        # Explicit names: the admin app ships registration/ templates that would win otherwise.
+        auth_views.PasswordResetConfirmView.as_view(template_name="accounts/password_set.html"),
         name="password_reset_confirm",
     ),
     path(
         "accounts/reset/done/",
-        auth_views.PasswordResetCompleteView.as_view(),
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name="accounts/password_set_done.html"
+        ),
         name="password_reset_complete",
     ),
     path("", admin.site.urls),
