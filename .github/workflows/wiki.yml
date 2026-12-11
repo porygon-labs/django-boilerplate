@@ -39,6 +39,10 @@ jobs:
           cp docs/email.md published-wiki/Email.md
           cp docs/deployment.md published-wiki/Deployment.md
           cp docs/roadmap.md published-wiki/Roadmap.md
+          cp docs/configuration.md published-wiki/Configuration.md
+          cp docs/design-system.md published-wiki/Design-System.md
+          mkdir -p published-wiki/assets
+          cp -R docs/assets/. published-wiki/assets/
 
       - name: Publish changes
         working-directory: published-wiki
