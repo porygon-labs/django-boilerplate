@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static ds %}<!doctype html>
 {# Rendered without context processors or a request: keep it self-contained. #}
 <html lang="en">
 <head>
@@ -7,6 +7,7 @@
   <meta name="color-scheme" content="light dark">
   <title>Something went wrong</title>
   <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+  {% brand_style %}
   <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
 </head>
 <body>

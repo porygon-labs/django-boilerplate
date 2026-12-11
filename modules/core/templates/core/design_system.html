@@ -9,7 +9,7 @@
 {% endblock %}
 {% block content %}
 <h1>Design system</h1>
-<p class="lede">Tokens and components every page in this project uses. Edit <code>modules/core/static/core/css/tokens.css</code> to change them; this page shows only when <code>DEBUG=True</code>.</p>
+<p class="lede">Tokens and components every page in this project uses. Set <code>BRAND_COLOR</code> in <code>.env</code> to rebrand; everything else lives in <code>modules/core/static/core/css/tokens.css</code>. This page shows only when <code>DEBUG=True</code>.</p>
 
 <h2 id="configuration">Configuration in effect</h2>
 <p>What this process is running with right now. Each status mark has its own shape, so it reads without color.</p>
@@ -25,7 +25,7 @@
 </div>
 
 <h2 id="color">Color</h2>
-<p>Restrained: a slate ground, water for actions and focus, and three state inks. Every hue sits between 25° and 245°, so there is no purple or violet. Semantic roles switch between light and dark with <code>light-dark()</code>.</p>
+<p>Restrained: a slate ground, the brand color for actions and focus, and three state inks. Change the brand with one setting, <code>BRAND_COLOR</code>; the default has no purple or violet. Semantic roles switch between light and dark with <code>light-dark()</code>.</p>
 {% for name, purpose, steps in scales %}
 <h3>{{ purpose }}</h3>
 <div class="swatch-row">

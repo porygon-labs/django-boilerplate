@@ -3,9 +3,10 @@
  * The admin (Unfold) reads the same scales from UNFOLD["COLORS"] in app/settings.py;
  * change a scale in both places together.
  *
- * Tier 1: literal scales (survey slate, water, woodland, contour, road).
+ * Tier 1: literal scales (survey slate, brand, woodland, contour, road).
  * Tier 2: semantic roles that switch with the color scheme through light-dark().
- * Hues stay between 25 and 245 degrees: the palette has no purple or violet.
+ * The default palette has no purple or violet: state hues stay between 25 and 152
+ * degrees and the default brand hue is 237.
  */
 
 :root {
@@ -24,18 +25,20 @@
   --slate-900: oklch(21.4% 0.02 240);
   --slate-950: oklch(14.6% 0.016 240);
 
-  /* Tier 1: water, the primary (hue 232 to 241, blue-cyan) */
-  --water-50: oklch(97.4% 0.013 232);
-  --water-100: oklch(94.2% 0.03 232);
-  --water-200: oklch(88.6% 0.058 232);
-  --water-300: oklch(80.5% 0.095 232);
-  --water-400: oklch(69.5% 0.125 233);
-  --water-500: oklch(59.5% 0.135 235);
-  --water-600: oklch(50.5% 0.125 237);
-  --water-700: oklch(43.5% 0.108 238);
-  --water-800: oklch(37% 0.088 239);
-  --water-900: oklch(31% 0.068 240);
-  --water-950: oklch(22% 0.048 241);
+  /* Tier 1: brand, the primary. Set BRAND_COLOR in .env to change it: base.html
+     overrides these values with a scale built by modules/core/theme.py. The values
+     below are that scale for the default (hue 237), used when the override is absent. */
+  --brand-50: oklch(97.4% 0.013 237.0);
+  --brand-100: oklch(94.2% 0.030 237.0);
+  --brand-200: oklch(88.6% 0.058 237.0);
+  --brand-300: oklch(80.5% 0.095 237.0);
+  --brand-400: oklch(69.5% 0.125 237.0);
+  --brand-500: oklch(59.5% 0.129 237.0);
+  --brand-600: oklch(50.5% 0.109 237.0);
+  --brand-700: oklch(43.5% 0.094 237.0);
+  --brand-800: oklch(37.0% 0.080 237.0);
+  --brand-900: oklch(31.0% 0.066 237.0);
+  --brand-950: oklch(22.0% 0.048 237.0);
 
   /* Tier 1: state inks, named for what they mark on a survey sheet */
   --woodland-100: oklch(95% 0.04 152);
@@ -92,20 +95,20 @@
   --color-ground: light-dark(var(--slate-50), var(--slate-950));
   --color-surface: light-dark(white, var(--slate-900));
   --color-surface-sunken: light-dark(var(--slate-100), oklch(11% 0.014 240));
-  --color-collar: light-dark(var(--water-900), var(--slate-900));
-  --color-on-collar: light-dark(var(--water-50), var(--slate-100));
+  --color-collar: light-dark(var(--brand-900), var(--slate-900));
+  --color-on-collar: light-dark(var(--brand-50), var(--slate-100));
   --color-text: light-dark(var(--slate-900), var(--slate-100));
   --color-text-muted: light-dark(var(--slate-600), var(--slate-400));
   --color-border: light-dark(var(--slate-300), var(--slate-700));
   /* Field and control edges need 3:1 against the ground (WCAG 1.4.11) */
   --color-border-strong: light-dark(var(--slate-500), var(--slate-500));
 
-  --color-accent: light-dark(var(--water-700), var(--water-400));
-  --color-accent-hover: light-dark(var(--water-800), var(--water-300));
-  --color-on-accent: light-dark(white, var(--water-950));
-  --color-accent-soft: light-dark(var(--water-50), oklch(26% 0.05 238));
-  --color-link: light-dark(var(--water-700), var(--water-300));
-  --color-focus: light-dark(var(--water-600), var(--water-300));
+  --color-accent: light-dark(var(--brand-700), var(--brand-400));
+  --color-accent-hover: light-dark(var(--brand-800), var(--brand-300));
+  --color-on-accent: light-dark(white, var(--brand-950));
+  --color-accent-soft: light-dark(var(--brand-50), color-mix(in oklab, var(--brand-900) 70%, var(--slate-950)));
+  --color-link: light-dark(var(--brand-700), var(--brand-300));
+  --color-focus: light-dark(var(--brand-600), var(--brand-300));
 
   --color-success: light-dark(var(--woodland-600), var(--woodland-300));
   --color-success-soft: light-dark(var(--woodland-100), oklch(24% 0.04 152));

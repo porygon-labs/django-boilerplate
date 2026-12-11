@@ -30,7 +30,7 @@ class SampleForm(forms.Form):
 
 SCALES = {
     "slate": "Survey slate: neutral ground, text, borders",
-    "water": "Water: primary actions, links, focus, selection",
+    "brand": "Brand: primary actions, links, focus, selection (BRAND_COLOR)",
 }
 STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"]
 STATES = [
