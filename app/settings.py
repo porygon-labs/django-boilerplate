@@ -359,11 +359,11 @@ INTERNAL_IPS = [
 
 
 UNFOLD = {
-    "SITE_TITLE": "Custom suffix in <title> tag",
-    "SITE_HEADER": "Appears in sidebar at the top",
-    "SITE_SUBHEADER": "Appears under SITE_HEADER",
+    "SITE_TITLE": SITE_NAME,  # suffix in <title> tag
+    "SITE_HEADER": SITE_NAME,  # top of the sidebar
+    "SITE_SUBHEADER": "Administration",  # under SITE_HEADER
     "SITE_URL": "/",
-    "SITE_SYMBOL": "diamond",  # symbol from icon set https://fonts.google.com/icons
+    "SITE_SYMBOL": "map",  # symbol from icon set https://fonts.google.com/icons
     "SHOW_VIEW_ON_SITE": True,  # show/hide "View on site" button, default: True
     "SHOW_BACK_BUTTON": False,  # show/hide "Back" button on changeform in header, default: False
     "SHOW_UI_WARNINGS": False,  # show/hide warnings in UI, default: False
@@ -373,31 +373,32 @@ UNFOLD = {
     else "[PROD] ",  # prefix for environment name in header
     "BORDER_RADIUS": "6px",
     "COLORS": {
-        "base": {
-            "50": "oklch(98.5% .002 247.839)",
-            "100": "oklch(96.7% .003 264.542)",
-            "200": "oklch(92.8% .006 264.531)",
-            "300": "oklch(87.2% .01 258.338)",
-            "400": "oklch(70.7% .022 261.325)",
-            "500": "oklch(55.1% .027 264.364)",
-            "600": "oklch(44.6% .03 256.802)",
-            "700": "oklch(37.3% .034 259.733)",
-            "800": "oklch(27.8% .033 256.848)",
-            "900": "oklch(21% .034 264.665)",
-            "950": "oklch(13% .028 261.692)",
+        # Same scales as modules/core/static/core/css/tokens.css. No purple or violet hues.
+        "base": {  # survey slate
+            "50": "oklch(98.4% .003 240)",
+            "100": "oklch(96.4% .005 240)",
+            "200": "oklch(92.6% .008 240)",
+            "300": "oklch(86.8% .012 240)",
+            "400": "oklch(70.8% .018 240)",
+            "500": "oklch(55.6% .022 240)",
+            "600": "oklch(45.2% .024 240)",
+            "700": "oklch(37.6% .024 240)",
+            "800": "oklch(28.2% .022 240)",
+            "900": "oklch(21.4% .02 240)",
+            "950": "oklch(14.6% .016 240)",
         },
-        "primary": {
-            "50": "oklch(97.7% .014 308.299)",
-            "100": "oklch(94.6% .033 307.174)",
-            "200": "oklch(90.2% .063 306.703)",
-            "300": "oklch(82.7% .119 306.383)",
-            "400": "oklch(71.4% .203 305.504)",
-            "500": "oklch(62.7% .265 303.9)",
-            "600": "oklch(55.8% .288 302.321)",
-            "700": "oklch(49.6% .265 301.924)",
-            "800": "oklch(43.8% .218 303.724)",
-            "900": "oklch(38.1% .176 304.987)",
-            "950": "oklch(29.1% .149 302.717)",
+        "primary": {  # water
+            "50": "oklch(97.4% .013 232)",
+            "100": "oklch(94.2% .03 232)",
+            "200": "oklch(88.6% .058 232)",
+            "300": "oklch(80.5% .095 232)",
+            "400": "oklch(69.5% .125 233)",
+            "500": "oklch(59.5% .135 235)",
+            "600": "oklch(50.5% .125 237)",
+            "700": "oklch(43.5% .108 238)",
+            "800": "oklch(37% .088 239)",
+            "900": "oklch(31% .068 240)",
+            "950": "oklch(22% .048 241)",
         },
         "font": {
             "subtle-light": "var(--color-base-500)",  # text-base-500
