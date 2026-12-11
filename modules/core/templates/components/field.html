@@ -1,0 +1,13 @@
+{% load ds %}{% if field.is_hidden %}{{ field }}{% elif field.widget_type == "checkbox" %}
+<div class="field">
+  <label class="check">{% widget field %} <span>{{ field.label }}</span></label>
+  {% if field.help_text %}<div class="field__hint" id="{{ field.auto_id }}-hint">{{ field.help_text|safe }}</div>{% endif %}
+  {% if field.errors %}<div class="field__error" id="{{ field.auto_id }}-errors">{% icon "error" "Error" %}<span>{{ field.errors|join:" " }}</span></div>{% endif %}
+</div>{% else %}
+<div class="field">
+  <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.help_text %}<div class="field__hint" id="{{ field.auto_id }}-hint">{{ field.help_text|safe }}</div>{% endif %}
+  {% widget field %}
+  {% if field.errors %}<div class="field__error" id="{{ field.auto_id }}-errors">{% icon "error" "Error" %}<span>{{ field.errors|join:" " }}</span></div>{% endif %}
+  <div class="field__error" id="{{ field.auto_id }}-client-error" data-client>{% icon "error" "Error" %}<span>{% if field.field.required %}Enter {{ field.label|lower }}.{% else %}Check the format of {{ field.label|lower }}.{% endif %}</span></div>
+</div>{% endif %}

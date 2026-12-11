@@ -1,0 +1,9 @@
+{% load ds %}{% if messages %}
+<div class="stack" role="status">
+  {% for message in messages %}
+  <div class="alert alert--{% if message.level_tag == 'error' %}error{% elif message.level_tag == 'success' %}success{% elif message.level_tag == 'warning' %}warning{% else %}info{% endif %}">
+    {% if message.level_tag == "error" %}{% icon "error" "Error" %}{% elif message.level_tag == "success" %}{% icon "success" "Success" %}{% elif message.level_tag == "warning" %}{% icon "warning" "Warning" %}{% else %}{% icon "info" "Note" %}{% endif %}
+    <p>{{ message }}</p>
+  </div>
+  {% endfor %}
+</div>{% endif %}

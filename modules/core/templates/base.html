@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}{% endblock %}{% if site_name %} · {{ site_name }}{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'core/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
+  {% block head %}{% endblock %}
+  <script src="{% static 'core/js/forms.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main">Skip to content</a>
+  {% block collar %}
+  <header class="collar">
+    <div class="collar__inner">
+      <a class="collar__title" href="/">{{ site_name|default:"Django" }}</a>
+      {% if site_debug %}<span class="key key--warning">Development</span>{% endif %}
+      {% block nav %}{% endblock %}
+    </div>
+  </header>
+  {% endblock %}
+  <main id="main" class="page{% block page_class %}{% endblock %}">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
