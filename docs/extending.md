@@ -181,32 +181,37 @@ Keep feature URLs before the root admin route because Django admin has a final c
 
 ## 7. Add a Template
 
-Create `modules/shop/templates/shop/product_list.html`:
+Create `modules/shop/templates/shop/product_list.html`.
+Extending `base.html` gives the page the shared [design system](design-system.md): tokens, light and dark mode, the collar, and Django messages.
 
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Shop</title>
-  </head>
-  <body>
-    <main>
-      <h1>Shop</h1>
-      {% for product in products %}
-        <article>
-          <h2>{{ product.name }}</h2>
-          <p>{{ product.price }}</p>
-          <p>{{ product.description }}</p>
-        </article>
-      {% empty %}
-        <p>No products available.</p>
-      {% endfor %}
-    </main>
-  </body>
-</html>
+```django
+{% extends "base.html" %}
+{% block title %}Shop{% endblock %}
+{% block content %}
+<h1>Shop</h1>
+{% if products %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Product</th><th scope="col">Price</th><th scope="col">Description</th></tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+          <tr><td>{{ product.name }}</td><td>{{ product.price }}</td><td>{{ product.description }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="panel">
+    <p>No products are available yet. Add one in the <a href="{% url 'admin:shop_product_add' %}">admin</a>.</p>
+  </div>
+{% endif %}
+{% endblock %}
 ```
+
+Use the components on `/design/` for forms, alerts, and status marks instead of writing new CSS.
+When a feature needs its own styles, add a stylesheet in `{% block head %}` and build it from the tokens in `tokens.css`.
 
 ## 8. Add Tests
 
@@ -306,5 +311,6 @@ See [deployment.md](deployment.md) for HTTPS, updates, and backups.
 - Model changes include generated migrations.
 - Feature URLs are included by `app/urls.py`.
 - User-visible behavior has tests under `tests/`.
-- New environment variables are documented in `.env.example`.
+- Templates extend `base.html` and use design system components.
+- New environment variables have a development default and are documented in `.env.example` and [configuration.md](configuration.md).
 - `make test` and `make check` pass.
