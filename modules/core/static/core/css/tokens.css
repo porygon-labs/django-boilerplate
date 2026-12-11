@@ -1,0 +1,132 @@
+/*
+ * Design tokens. One file owns every color, size, and timing the app renders.
+ * The admin (Unfold) reads the same scales from UNFOLD["COLORS"] in app/settings.py;
+ * change a scale in both places together.
+ *
+ * Tier 1: literal scales (survey slate, water, woodland, contour, road).
+ * Tier 2: semantic roles that switch with the color scheme through light-dark().
+ * Hues stay between 25 and 245 degrees: the palette has no purple or violet.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Tier 1: survey slate, the neutral ground (hue 240, barely tinted) */
+  --slate-50: oklch(98.4% 0.003 240);
+  --slate-100: oklch(96.4% 0.005 240);
+  --slate-200: oklch(92.6% 0.008 240);
+  --slate-300: oklch(86.8% 0.012 240);
+  --slate-400: oklch(70.8% 0.018 240);
+  --slate-500: oklch(55.6% 0.022 240);
+  --slate-600: oklch(45.2% 0.024 240);
+  --slate-700: oklch(37.6% 0.024 240);
+  --slate-800: oklch(28.2% 0.022 240);
+  --slate-900: oklch(21.4% 0.02 240);
+  --slate-950: oklch(14.6% 0.016 240);
+
+  /* Tier 1: water, the primary (hue 232 to 241, blue-cyan) */
+  --water-50: oklch(97.4% 0.013 232);
+  --water-100: oklch(94.2% 0.03 232);
+  --water-200: oklch(88.6% 0.058 232);
+  --water-300: oklch(80.5% 0.095 232);
+  --water-400: oklch(69.5% 0.125 233);
+  --water-500: oklch(59.5% 0.135 235);
+  --water-600: oklch(50.5% 0.125 237);
+  --water-700: oklch(43.5% 0.108 238);
+  --water-800: oklch(37% 0.088 239);
+  --water-900: oklch(31% 0.068 240);
+  --water-950: oklch(22% 0.048 241);
+
+  /* Tier 1: state inks, named for what they mark on a survey sheet */
+  --woodland-100: oklch(95% 0.04 152);
+  --woodland-300: oklch(80% 0.11 152);
+  --woodland-600: oklch(48% 0.11 152);
+  --woodland-900: oklch(28% 0.06 152);
+  --contour-100: oklch(96% 0.045 85);
+  --contour-300: oklch(84% 0.12 80);
+  --contour-600: oklch(50% 0.1 70);
+  --contour-900: oklch(30% 0.06 65);
+  --road-100: oklch(95.5% 0.03 27);
+  --road-300: oklch(76% 0.13 27);
+  --road-600: oklch(50% 0.17 27);
+  --road-900: oklch(30% 0.09 27);
+
+  /* Tier 1: type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  /* Fixed scale, ratio 1.2: product UI reads at a steady size, so no fluid type */
+  --text-sm: 0.8333rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.0736rem;
+  --leading-tight: 1.25;
+  --leading-body: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 550;
+  --weight-bold: 680;
+
+  /* Space on a 4px step */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radius: controls, fields, panels. Matches UNFOLD["BORDER_RADIUS"] = 6px */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 12px;
+
+  --measure: 60ch;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Tier 2: semantic roles */
+  --color-ground: light-dark(var(--slate-50), var(--slate-950));
+  --color-surface: light-dark(white, var(--slate-900));
+  --color-surface-sunken: light-dark(var(--slate-100), oklch(11% 0.014 240));
+  --color-collar: light-dark(var(--water-900), var(--slate-900));
+  --color-on-collar: light-dark(var(--water-50), var(--slate-100));
+  --color-text: light-dark(var(--slate-900), var(--slate-100));
+  --color-text-muted: light-dark(var(--slate-600), var(--slate-400));
+  --color-border: light-dark(var(--slate-300), var(--slate-700));
+  /* Field and control edges need 3:1 against the ground (WCAG 1.4.11) */
+  --color-border-strong: light-dark(var(--slate-500), var(--slate-500));
+
+  --color-accent: light-dark(var(--water-700), var(--water-400));
+  --color-accent-hover: light-dark(var(--water-800), var(--water-300));
+  --color-on-accent: light-dark(white, var(--water-950));
+  --color-accent-soft: light-dark(var(--water-50), oklch(26% 0.05 238));
+  --color-link: light-dark(var(--water-700), var(--water-300));
+  --color-focus: light-dark(var(--water-600), var(--water-300));
+
+  --color-success: light-dark(var(--woodland-600), var(--woodland-300));
+  --color-success-soft: light-dark(var(--woodland-100), oklch(24% 0.04 152));
+  --color-warning: light-dark(var(--contour-600), var(--contour-300));
+  --color-warning-soft: light-dark(var(--contour-100), oklch(25% 0.04 75));
+  --color-danger: light-dark(var(--road-600), var(--road-300));
+  --color-danger-soft: light-dark(var(--road-100), oklch(25% 0.05 27));
+  --color-info: var(--color-accent);
+  --color-info-soft: var(--color-accent-soft);
+
+  --shadow-raised: 0 1px 2px oklch(20% 0.02 240 / 0.08), 0 8px 24px -8px oklch(20% 0.02 240 / 0.18);
+}
+
+/* Windows High Contrast and other forced palettes: map roles to system colors */
+@media (forced-colors: active) {
+  :root {
+    --color-accent: Highlight;
+    --color-on-accent: HighlightText;
+    --color-border: CanvasText;
+    --color-border-strong: CanvasText;
+    --color-focus: Highlight;
+    --color-link: LinkText;
+  }
+}
