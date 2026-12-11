@@ -63,14 +63,16 @@ Every setting and its default is listed in [Configuration](Configuration).
 
 ## Make It Yours
 
-Starting a new app from this repository? Set two lines in `.env`:
+Starting a new app from this repository? In `.env`:
 
 ```dotenv
 SITE_NAME="Acme Inventory"
-BRAND_COLOR="#16a34a"
+BRAND_COLOR=emerald
 ```
 
-The site, the admin, and email pick up the name and a full color scale built from that one color. See [Design System](Design-System).
+`BRAND_COLOR` takes any Tailwind color name, a quoted hex color, or a hue.
+For a complete look, save a theme from any Tailwind / shadcn/ui theme generator as `theme.css` in the project root.
+The site, the admin, and email all follow it. See [Design System](Design-System).
 
 ## Next Step
 

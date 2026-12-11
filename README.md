@@ -8,7 +8,7 @@ This template provides a practical Django foundation for local development and p
 
 - **Production-ready foundation.** Run Django behind Gunicorn and Nginx with HTTPS, secure production settings, health checks, and structured logs.
 - **Fast local setup.** Clone and run `make dev`: SQLite, console email, and a generated dev secret key mean nothing to configure first. Switch to PostgreSQL with one setting.
-- **A design system included.** Tokens, components, and base templates that the admin, account pages, and emails share, with a live reference at `/design/`. See [DESIGN.md](DESIGN.md).
+- **A design system included.** Components and base templates that the admin, account pages, and emails share, themed with standard Tailwind / shadcn/ui variables, with a live reference at `/design/`. See [Design System](docs/design-system.md).
 - **Deployment flexibility.** Ship with Docker Compose or deploy directly to a Linux host with systemd.
 - **Storage that can grow.** Keep uploads on local disk or switch to Amazon S3, Cloudflare R2, MinIO, or another S3-compatible service through environment configuration.
 - **Cache and email without provider lock-in.** Select local memory or Redis caching and console, disabled, or SMTP email through environment configuration.
@@ -48,7 +48,7 @@ make dev
 It needs no Docker and no edits: development defaults cover everything, and a random `SECRET_KEY` is generated into the gitignored `.secret_key` file.
 Setup is safe to run again.
 
-Starting a new app from this template? Set `SITE_NAME` and `BRAND_COLOR` in `.env` and the site, the admin, and email take your name and color.
+Starting a new app from this template? Set `SITE_NAME` and `BRAND_COLOR=emerald` (any Tailwind color, hex, or hue) in `.env`, or drop a `theme.css` exported from any Tailwind / shadcn/ui theme generator into the project root. The site, the admin, and email all follow it.
 
 Want PostgreSQL, Redis, and a Mailpit inbox instead? Run `make setup-docker`, then set `DB_BACKEND=postgres` in `.env`.
 

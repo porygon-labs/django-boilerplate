@@ -10,66 +10,129 @@ It shows the tokens, every component state, and the infrastructure settings the 
 
 ## Make It Yours
 
-Starting a new app from this repository? Two lines in `.env` rebrand everything:
+The design system speaks the Tailwind / shadcn/ui theme format: the same `--background`, `--foreground`, `--primary`, `--radius` variables in a `:root` block and a `.dark` block.
+Whatever you pick below, the site, the Unfold admin, and email all follow it.
+Starting a new app from this repository takes one of three levels of effort.
+
+### 1. Name
 
 ```dotenv
 SITE_NAME="Acme Inventory"
-BRAND_COLOR="#16a34a"
 ```
 
-`BRAND_COLOR` takes a hex color (quote it, because of the `#`) or an OKLCH hue in degrees such as `237`.
-From it, `modules/core/theme.py` builds the full 50 to 950 scale and feeds the same values to the site's CSS, the Unfold admin, and email.
-Lightness is fixed per step, so contrast holds for any color: white text on the primary button stays above 7:1.
-Colors that would fall outside sRGB are softened automatically, and an invalid value stops startup with a message that says what to write instead.
+Used in page titles, the admin, and the collar at the top of every page.
 
-![The design reference page with BRAND_COLOR set to green](assets/design-system/brand-example-site.webp)
+### 2. One color
 
-![The admin sign-in with the same brand color](assets/design-system/brand-example-admin.webp)
+```dotenv
+BRAND_COLOR=emerald
+```
 
-Commit both lines to the fork's `.env.example` so every developer and deployment gets the brand.
-Grays have no hue, so `BRAND_COLOR` rejects them; for a monochrome look, edit the scales in `tokens.css` instead.
+`BRAND_COLOR` swaps the primary color family (primary, ring, accent, sidebar) and keeps the rest of the theme. It accepts:
+
+- a Tailwind color name, using Tailwind's exact palette: `red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, `rose`, `slate`, `gray`, `zinc`, `neutral`, `stone`, `mauve`, `olive`, `mist`, `taupe`;
+- a hex color, quoted because of the `#`: `BRAND_COLOR="#16a34a"`;
+- an OKLCH hue in degrees: `BRAND_COLOR=237`.
+
+The primary button uses step 700 in light mode and 400 in dark mode, so text on it stays readable for every option.
+
+![The design reference page with a green BRAND_COLOR](assets/design-system/brand-example-site.webp)
+
+### 3. A full theme
+
+Generate a theme with any Tailwind theme tool, such as [tweakcn](https://tweakcn.com/editor/theme) or the [shadcn/ui themes](https://ui.shadcn.com/themes) page, and save its CSS as `theme.css` in the project root.
+Paste the whole export: the `:root` and `.dark` blocks are read, and everything else (`@import`, `@theme inline`, `@layer base`) is ignored.
+
+```css
+:root {
+  --background: oklch(0.9711 0.0074 80.7211);
+  --foreground: oklch(0.3000 0.0358 30.2042);
+  --primary: oklch(0.5234 0.1347 144.1672);
+  --primary-foreground: oklch(1.0000 0 0);
+  --font-sans: Montserrat, sans-serif;
+  --radius: 0.5rem;
+  /* ... */
+}
+
+.dark {
+  --background: oklch(0.2683 0.0279 150.7681);
+  --primary: oklch(0.6731 0.1624 144.2083);
+  /* ... */
+}
+```
+
+![A pasted Tailwind theme on the design reference page](assets/design-system/theme-tailwind-light.webp)
+
+![The same theme in the admin, dark mode](assets/design-system/theme-tailwind-admin-dark.webp)
+
+What to know:
+
+- **Formats:** oklch() (0 to 1 or percent lightness), hsl(), rgb(), hex, and Tailwind v3 bare triplets such as `220 14% 96%` all work, in Tailwind v3 or v4 exports.
+- **Missing variables** keep the values from `modules/core/themes/default.css`, so a partial theme works. Sidebar colors left out follow the theme's own primary. `--success` and `--warning` are not part of shadcn/ui; the defaults stay unless you add them.
+- **Dark mode** follows the visitor's system setting. `class="dark"` or `class="light"` on `<html>` forces one, the same convention shadcn/ui uses.
+- **Fonts** named in `--font-sans` must be loaded. Set `THEME_FONT_URL` to a stylesheet URL, for example `https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap`, or self-host them. Without a URL, the browser falls back to the next font in the list.
+- **Another file name:** `THEME_FILE=themes/acme.css` (relative to the project root).
+- **`BRAND_COLOR` wins** over the theme file for the primary family when both are set.
+- **Mistakes stop startup** with a message naming the variable, so a typo never ships silently.
+
+Commit `theme.css` and your `.env.example` changes in the fork so every developer and deployment gets the same look.
 
 ## Where It Lives
 
 | Path | Holds |
 | --- | --- |
-| `.env` → `SITE_NAME`, `BRAND_COLOR` | Product name and brand color. |
-| `modules/core/theme.py` | Builds the brand scale from `BRAND_COLOR`. |
-| `modules/core/static/core/css/tokens.css` | Colors, type, space, radius, motion. `--brand-*` holds the default scale, overridden per request. |
+| `theme.css` (optional, project root) | Your theme, in Tailwind / shadcn/ui format. |
+| `modules/core/themes/default.css` | The default theme; fills in anything `theme.css` leaves out. |
+| `modules/core/theme.py` | Reads the theme, applies `BRAND_COLOR`, and derives the admin scales and email colors. |
+| `modules/core/tailwind_palette.py` | Tailwind's color palette, for `BRAND_COLOR=emerald` and friends. |
+| `modules/core/static/core/css/tokens.css` | Type scale, spacing, motion, and values derived from the theme (radius steps, hover and tint colors). |
 | `modules/core/static/core/css/app.css` | Element defaults, layout helpers, and components, in cascade layers. |
 | `modules/core/static/core/js/forms.js` | Keeps ARIA in step with field validation; shows a busy state on submit. |
-| `modules/core/templates/base.html` | Page shell: head, collar, messages, `content` block. |
+| `modules/core/templates/base.html` | Page shell: head, theme, collar, messages, `content` block. |
 | `modules/core/templates/components/` | Field, form errors, messages, icon. |
-| `modules/core/templatetags/ds.py` | `{% widget %}`, `{% icon %}`, `{% brand_style %}`, and `{% brand_hex %}` tags. |
-| `app/settings.py` → `UNFOLD["COLORS"]` | Slate for the admin's neutrals; `primary` comes from `BRAND_COLOR`. |
+| `modules/core/templatetags/ds.py` | `{% widget %}`, `{% icon %}`, `{% theme_style %}`, and `{% theme_color %}` tags. |
+| `app/settings.py` → `UNFOLD` | Admin colors and radius, generated from the theme. |
 | `DESIGN.md` | Machine-readable tokens and rules for AI agents and design tools. |
 
-No build step: the CSS and JavaScript ship as static files served by WhiteNoise.
+No build step: the CSS and JavaScript ship as static files served by WhiteNoise, and the theme's variables are written into each page.
 
 ## Color
 
-The palette is restrained: a near-neutral slate ground, the brand color for anything you can act on, and three state inks.
-The default brand is hue 237 (blue-cyan), so the default palette has **no purple or violet**.
+Components use the theme variables directly, with shadcn/ui meanings:
 
-![Color scales](assets/design-system/color.webp)
+![Theme colors on the reference page](assets/design-system/color.webp)
 
-| Scale | Role | Key steps |
-| --- | --- | --- |
-| Slate (hue 240) | Ground, surfaces, text, borders | `--slate-50` ground, `--slate-600` muted text, `--slate-900` text |
-| Brand (from `BRAND_COLOR`, default hue 237) | Primary buttons, links, focus, selection, collar | `--brand-700` button, `--brand-900` collar |
-| Woodland (hue 152) | Success | `--color-success`, `--color-success-soft` |
-| Contour (hue 70 to 85) | Warning | `--color-warning`, `--color-warning-soft` |
-| Road (hue 27) | Danger and errors | `--color-danger`, `--color-danger-soft` |
+| Variable | Used for |
+| --- | --- |
+| `--background`, `--foreground` | Page ground and body text |
+| `--card` | Panels, tables, fields |
+| `--muted`, `--muted-foreground` | Sunken surfaces (table headers, code), hints and secondary text |
+| `--primary`, `--primary-foreground` | Primary buttons, links, selection, checkboxes |
+| `--accent`, `--accent-foreground` | Info alerts and subtle highlights |
+| `--destructive` | Errors, danger buttons |
+| `--success`, `--warning` | Success and warning alerts and status marks (extensions to shadcn/ui) |
+| `--border`, `--input` | Dividers; field and control borders |
+| `--ring` | Focus outlines |
+| `--sidebar`, `--sidebar-foreground` | The collar at the top of the page |
+| `--radius` | Base radius; `--radius-sm`, `-md`, `-lg`, `-xl` derive from it like Tailwind's |
+| `--font-sans`, `--font-mono` | Body and code type |
+| `--shadow-lg` | Overlays |
 
-Templates use the semantic roles, never the raw scales: `--color-text`, `--color-text-muted`, `--color-surface`, `--color-border`, `--color-border-strong`, `--color-accent`, `--color-link`, `--color-focus`, and the state pairs above.
-Each role switches between light and dark with `light-dark()`, following the visitor's system setting.
+`tokens.css` derives `--primary-hover` and the `--success-soft`, `--warning-soft`, and `--destructive-soft` tints by mixing theme colors, so a theme never needs to define them.
+The admin's 50 to 950 `primary` and `base` scales are generated from `--primary` and `--muted-foreground` (or taken straight from Tailwind's palette when `BRAND_COLOR` names one).
+Email gets hex copies of the light-mode colors.
+
+The default theme is slate with a blue-cyan primary and has **no purple or violet**.
+Its contrast:
 
 | Pair | Contrast |
 | --- | --- |
-| Body text on ground | 7:1 |
-| White on primary button | above 7:1 for any `BRAND_COLOR` |
-| Field border on surface (light, dark) | 4.7:1, 3.7:1 |
-| State ink on its tint | 5.4:1 or more |
+| Body text on background | 7:1 |
+| Primary button text | 7.7:1 |
+| Field border on card (light, dark) | 4.7:1, 3.7:1 |
+| State color on its tint | 5.4:1 or more |
+
+A theme you paste brings its own contrast. Check it on `/design/` in light and dark mode; many generated themes use a `--input` as faint as `--border`, which makes fields hard to see.
 
 In Windows High Contrast and other forced-color modes, roles map to system colors.
 
@@ -77,12 +140,11 @@ In Windows High Contrast and other forced-color modes, roles map to system color
 
 ![Design system reference page in dark mode](assets/design-system/reference-dark.webp)
 
-Dark mode needs no extra markup.
-`<meta name="color-scheme" content="light dark">` and `color-scheme: light dark` on `:root` also theme scrollbars and native form controls.
+Dark mode needs no extra markup: the theme's `.dark` values apply when the system is dark, and `color-scheme` also themes scrollbars and native form controls.
 
 ## Type
 
-System fonts only: nothing to download, and native rendering on every platform.
+The default theme uses system fonts: nothing to download, and native rendering on every platform. A theme can name others in `--font-sans` and `--font-mono` (see `THEME_FONT_URL` above).
 The scale is fixed at a 1.2 ratio, because product screens read at one size on every display.
 
 ![Type scale](assets/design-system/type.webp)
@@ -101,8 +163,8 @@ Paragraphs cap at 60ch, headings balance their lines, and tables use tabular num
 ## Space, Radius, Elevation
 
 - Space follows a 4px step: `--space-1` (0.25rem) to `--space-8` (4rem).
-- Radius: `--radius-sm` 4px for chips, `--radius-md` 6px for buttons, fields, and alerts (the admin uses the same), `--radius-lg` 12px for panels and tables.
-- Surfaces separate with a 1px border. `--shadow-raised` is for overlays only.
+- Radius follows the theme's `--radius` (0.5rem by default): `--radius-sm` for chips, `--radius-md` for buttons, fields, and alerts (the admin uses the same), `--radius-xl` for panels and tables.
+- Surfaces separate with a 1px border. `--shadow-lg` is for overlays only.
 
 ## Components
 
@@ -238,13 +300,15 @@ Layout helpers: `.stack` (vertical rhythm), `.cluster` (wrapping row), `.grid-au
 
 ## Change the Look
 
-- **Brand color:** set `BRAND_COLOR`. Nothing else to edit.
-- **Neutrals, state colors, type, space:** edit `tokens.css`. If you change the slate scale, copy it into `UNFOLD["COLORS"]["base"]` in `app/settings.py` too, and update the slate hex values in `templates/email/*.html` (email clients support neither CSS variables nor `oklch()`).
+- **Brand color only:** set `BRAND_COLOR`.
+- **Everything else:** put a Tailwind-format `theme.css` in the project root, or edit `modules/core/themes/default.css` to change the boilerplate's own default.
+- **Type, spacing, motion:** edit `tokens.css`.
 
 Then open `/design/` in light and dark mode and check contrast.
-Keep the rules in `DESIGN.md` in step: take every value from a token, and pair every state color with an icon, shape, or words.
+Keep the rules in `DESIGN.md` in step: take every value from a theme variable or token, and pair every state color with an icon, shape, or words.
 
 ## Refresh the Screenshots
 
 The images in `docs/assets/design-system/` are captures of `/design/`, the account pages, and the admin sign-in at 1280×800 and 390×844, in light and dark mode, without the debug toolbar.
+The `theme-tailwind-*` captures use `modules/core/tests/fixtures/tailwind_v4_theme.css` as `theme.css`; the `brand-example-*` captures use `BRAND_COLOR="#16a34a"`.
 Retake them when the tokens or components change.

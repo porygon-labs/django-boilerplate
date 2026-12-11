@@ -42,7 +42,9 @@ Run `make deploy-check` before deploying.
 | `DEBUG` | `False` | `.env.example` sets `True` for development |
 | `SECRET_KEY` | empty | Required when `DEBUG=False` |
 | `SITE_NAME` | `Django Boilerplate` | Admin titles, page titles, the collar |
-| `BRAND_COLOR` | `237` | Hex color (quoted, `"#16a34a"`) or OKLCH hue. Drives the primary color of the site, admin, and email. See [Design System](design-system.md) |
+| `THEME_FILE` | `theme.css` | Tailwind / shadcn/ui theme (`:root` and `.dark` variables), relative to the project root. Optional; the default theme fills the gaps. See [Design System](design-system.md) |
+| `BRAND_COLOR` | empty | Primary color only: a Tailwind color name (`emerald`), a quoted hex color (`"#16a34a"`), or an OKLCH hue (`237`). Empty uses the theme's |
+| `THEME_FONT_URL` | empty | Stylesheet URL for web fonts the theme names, such as a Google Fonts URL |
 | `SITE_URL` | `http://127.0.0.1:8000` | Absolute links in email |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated, with scheme |

@@ -1,23 +1,24 @@
 ---
 name: Django Boilerplate
-description: Survey-sheet design system for a production Django starter. Restrained slate plus one brand color set by BRAND_COLOR; the default has no purple.
+description: Survey-sheet design system for a production Django starter, themed with Tailwind / shadcn/ui variables. Default palette is slate with a blue-cyan primary and no purple.
 colors:
-  slate-50: "oklch(98.4% 0.003 240)"
-  slate-100: "oklch(96.4% 0.005 240)"
-  slate-300: "oklch(86.8% 0.012 240)"
-  slate-500: "oklch(55.6% 0.022 240)"
-  slate-600: "oklch(45.2% 0.024 240)"
-  slate-900: "oklch(21.4% 0.02 240)"
-  slate-950: "oklch(14.6% 0.016 240)"
-  brand-50: "oklch(97.4% 0.013 237.0)"
-  brand-300: "oklch(80.5% 0.095 237.0)"
-  brand-400: "oklch(69.5% 0.125 237.0)"
-  brand-700: "oklch(43.5% 0.094 237.0)"
-  brand-800: "oklch(37.0% 0.080 237.0)"
-  brand-900: "oklch(31.0% 0.066 237.0)"
-  woodland-600: "oklch(48% 0.11 152)"
-  contour-600: "oklch(50% 0.1 70)"
-  road-600: "oklch(50% 0.17 27)"
+  background: "oklch(98.4% 0.003 240)"
+  foreground: "oklch(21.4% 0.02 240)"
+  card: "oklch(100% 0 0)"
+  muted: "oklch(96.4% 0.005 240)"
+  muted-foreground: "oklch(45.2% 0.024 240)"
+  primary: "oklch(43.5% 0.094 237.0)"
+  primary-foreground: "oklch(100% 0 0)"
+  accent: "oklch(97.4% 0.013 237.0)"
+  accent-foreground: "oklch(31.0% 0.066 237.0)"
+  destructive: "oklch(50% 0.17 27)"
+  success: "oklch(48% 0.11 152)"
+  warning: "oklch(50% 0.1 70)"
+  border: "oklch(86.8% 0.012 240)"
+  input: "oklch(55.6% 0.022 240)"
+  ring: "oklch(50.5% 0.109 237.0)"
+  sidebar: "oklch(31.0% 0.066 237.0)"
+  sidebar-foreground: "oklch(97.4% 0.013 237.0)"
 typography:
   heading:
     fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
@@ -41,7 +42,8 @@ typography:
 rounded:
   sm: "4px"
   md: "6px"
-  lg: "12px"
+  lg: "8px"
+  xl: "12px"
 spacing:
   "1": "0.25rem"
   "2": "0.5rem"
@@ -53,31 +55,29 @@ spacing:
   "8": "4rem"
 components:
   button-primary:
-    backgroundColor: "{colors.brand-700}"
-    textColor: "#ffffff"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
     rounded: "{rounded.md}"
     padding: "0.5rem 1rem"
     height: "2.5rem"
-  button-primary-hover:
-    backgroundColor: "{colors.brand-800}"
   input:
-    backgroundColor: "#ffffff"
-    textColor: "{colors.slate-900}"
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
     rounded: "{rounded.md}"
     padding: "0.5rem 0.75rem"
     height: "2.75rem"
   panel:
-    backgroundColor: "#ffffff"
-    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.card}"
+    rounded: "{rounded.xl}"
     padding: "1.5rem"
   collar:
-    backgroundColor: "{colors.brand-900}"
-    textColor: "{colors.brand-50}"
+    backgroundColor: "{colors.sidebar}"
+    textColor: "{colors.sidebar-foreground}"
 ---
 
 # Design system
 
-Source of truth: `modules/core/static/core/css/tokens.css` (tokens) and `modules/core/static/core/css/app.css` (base and components). The brand scale is generated from `BRAND_COLOR` by `modules/core/theme.py` and shared by the CSS, the Unfold admin, and email. Live reference: `/design/` when `DEBUG=True`. Human guide: `docs/design-system.md`.
+Source of truth: the theme, in Tailwind / shadcn/ui variables: `modules/core/themes/default.css`, overridden by a project `theme.css` and `BRAND_COLOR`. `modules/core/theme.py` turns it into the page stylesheet, the Unfold admin scales, and email hex colors. `tokens.css` holds type, spacing, and motion; `app.css` the components. Live reference: `/design/` when `DEBUG=True`. Human guide: `docs/design-system.md`. The frontmatter above lists the default theme's light values.
 
 ## Overview
 
@@ -85,15 +85,17 @@ An Operate surface: people land here to do a task (set a password, manage data),
 
 ## Colors
 
-Restrained strategy: neutrals plus one accent. **The default palette has no purple or violet.** Forks set their own accent with `BRAND_COLOR`.
+Restrained strategy: neutrals plus one accent. **The default palette has no purple or violet.** Forks restyle with `BRAND_COLOR` (a Tailwind color name, hex, or hue) or a full `theme.css`.
 
-- **Slate** (hue 240, near-neutral): ground, surfaces, text, borders.
-- **Brand** (`--brand-50` to `--brand-950`, from `BRAND_COLOR`, default hue 237): primary buttons, links, focus rings, selection, the collar. Nowhere decorative. Lightness is fixed per step, so contrast holds for any hue.
-- **Woodland** (success), **contour** (warning), **road** (danger): state only, each with a `-soft` tint for alert backgrounds.
+Components read shadcn/ui-named variables directly:
 
-Semantic roles (`--color-text`, `--color-accent`, `--color-border-strong`, …) switch between light and dark with `light-dark()`, following the visitor's system setting. Forced-colors mode maps roles to system colors. Measured contrast: body text 7:1, white on primary button above 7:1 for any brand, field borders 4.7:1 (light) and 3.7:1 (dark).
+- **Neutrals** (default: slate, hue 240): `--background`, `--card`, `--muted`, `--foreground`, `--muted-foreground`, `--border`, `--input`.
+- **Primary** (default: blue-cyan, hue 237): `--primary`, `--primary-foreground`, `--ring`, `--accent`, and the collar's `--sidebar`. Primary buttons, links, focus rings, selection. Nowhere decorative.
+- **States:** `--success` (woodland), `--warning` (contour), `--destructive` (road). `tokens.css` derives `-soft` tints for alert backgrounds by mixing with `--background`.
 
-Email cannot use variables or `oklch()`; `templates/email/*.html` use `{% brand_hex 700 %}` for the brand and hex copies of slate.
+Light values sit in `:root`, dark values in `.dark`; dark applies under the system setting or a `dark` class on `<html>`. Forced-colors mode maps roles to system colors. Default theme contrast: body text 7:1, primary button text 7.7:1, field borders 4.7:1 (light) and 3.7:1 (dark).
+
+Email cannot use variables or `oklch()`; `templates/email/*.html` use `{% theme_color "primary" %}` and friends, which return hex.
 
 ## Typography
 
@@ -123,10 +125,11 @@ Flat by default. Surfaces separate with a 1px border (`.panel`, `.table-wrap`), 
 
 ## Do's and Don'ts
 
-- Do take every color, size, and duration from a token. Don't write hex or px values in templates.
+- Do take every color, size, and duration from a theme variable or token. Don't write hex or px values in templates.
 - Do use one primary button per view.
 - Do pair every state color with an icon, a shape, or words.
-- Don't hardcode the brand color anywhere: use `--brand-*`, `--color-accent`, or `{% brand_hex %}`.
+- Don't hardcode theme colors anywhere: use `var(--primary)` and the other theme variables, or `{% theme_color %}` in email.
+- Do keep theme variable names shadcn/ui-compatible, so any Tailwind theme can replace the default.
 - Don't add gradients, glow, or glass. Keep the default palette free of purple and violet.
 - Don't put a label above a heading, or a colored stripe down one side of a box.
 - Don't use emoji or Unicode glyphs as icons; add a path to `components/icon.html`.
