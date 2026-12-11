@@ -42,6 +42,7 @@ Run `make deploy-check` before deploying.
 | `DEBUG` | `False` | `.env.example` sets `True` for development |
 | `SECRET_KEY` | empty | Required when `DEBUG=False` |
 | `SITE_NAME` | `Django Boilerplate` | Admin titles, page titles, the collar |
+| `BRAND_COLOR` | `237` | Hex color (quoted, `"#16a34a"`) or OKLCH hue. Drives the primary color of the site, admin, and email. See [Design System](design-system.md) |
 | `SITE_URL` | `http://127.0.0.1:8000` | Absolute links in email |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | empty | Comma-separated, with scheme |

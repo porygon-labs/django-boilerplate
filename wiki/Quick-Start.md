@@ -61,6 +61,17 @@ make check
 
 Every setting and its default is listed in [Configuration](Configuration).
 
+## Make It Yours
+
+Starting a new app from this repository? Set two lines in `.env`:
+
+```dotenv
+SITE_NAME="Acme Inventory"
+BRAND_COLOR="#16a34a"
+```
+
+The site, the admin, and email pick up the name and a full color scale built from that one color. See [Design System](Design-System).
+
 ## Next Step
 
 Follow [Extending the Boilerplate](Extending-the-Boilerplate) to build and test a complete Django module.

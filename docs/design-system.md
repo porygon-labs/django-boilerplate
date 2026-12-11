@@ -8,32 +8,55 @@ Feature templates you add pick them up by extending `base.html`.
 The live reference is at <http://127.0.0.1:8000/design/> while `DEBUG=True`.
 It shows the tokens, every component state, and the infrastructure settings the running process uses.
 
+## Make It Yours
+
+Starting a new app from this repository? Two lines in `.env` rebrand everything:
+
+```dotenv
+SITE_NAME="Acme Inventory"
+BRAND_COLOR="#16a34a"
+```
+
+`BRAND_COLOR` takes a hex color (quote it, because of the `#`) or an OKLCH hue in degrees such as `237`.
+From it, `modules/core/theme.py` builds the full 50 to 950 scale and feeds the same values to the site's CSS, the Unfold admin, and email.
+Lightness is fixed per step, so contrast holds for any color: white text on the primary button stays above 7:1.
+Colors that would fall outside sRGB are softened automatically, and an invalid value stops startup with a message that says what to write instead.
+
+![The design reference page with BRAND_COLOR set to green](assets/design-system/brand-example-site.webp)
+
+![The admin sign-in with the same brand color](assets/design-system/brand-example-admin.webp)
+
+Commit both lines to the fork's `.env.example` so every developer and deployment gets the brand.
+Grays have no hue, so `BRAND_COLOR` rejects them; for a monochrome look, edit the scales in `tokens.css` instead.
+
 ## Where It Lives
 
 | Path | Holds |
 | --- | --- |
-| `modules/core/static/core/css/tokens.css` | Colors, type, space, radius, motion. The only place values are defined. |
+| `.env` → `SITE_NAME`, `BRAND_COLOR` | Product name and brand color. |
+| `modules/core/theme.py` | Builds the brand scale from `BRAND_COLOR`. |
+| `modules/core/static/core/css/tokens.css` | Colors, type, space, radius, motion. `--brand-*` holds the default scale, overridden per request. |
 | `modules/core/static/core/css/app.css` | Element defaults, layout helpers, and components, in cascade layers. |
 | `modules/core/static/core/js/forms.js` | Keeps ARIA in step with field validation; shows a busy state on submit. |
 | `modules/core/templates/base.html` | Page shell: head, collar, messages, `content` block. |
 | `modules/core/templates/components/` | Field, form errors, messages, icon. |
-| `modules/core/templatetags/ds.py` | `{% widget %}` and `{% icon %}` tags. |
-| `app/settings.py` → `UNFOLD["COLORS"]` | The same slate and water scales for the admin. |
+| `modules/core/templatetags/ds.py` | `{% widget %}`, `{% icon %}`, `{% brand_style %}`, and `{% brand_hex %}` tags. |
+| `app/settings.py` → `UNFOLD["COLORS"]` | Slate for the admin's neutrals; `primary` comes from `BRAND_COLOR`. |
 | `DESIGN.md` | Machine-readable tokens and rules for AI agents and design tools. |
 
 No build step: the CSS and JavaScript ship as static files served by WhiteNoise.
 
 ## Color
 
-The palette is restrained: a near-neutral slate ground, water blue for anything you can act on, and three state inks.
-Every hue sits between 25° and 245°, so there is **no purple or violet**.
+The palette is restrained: a near-neutral slate ground, the brand color for anything you can act on, and three state inks.
+The default brand is hue 237 (blue-cyan), so the default palette has **no purple or violet**.
 
 ![Color scales](assets/design-system/color.webp)
 
 | Scale | Role | Key steps |
 | --- | --- | --- |
 | Slate (hue 240) | Ground, surfaces, text, borders | `--slate-50` ground, `--slate-600` muted text, `--slate-900` text |
-| Water (hue 232 to 241) | Primary buttons, links, focus, selection, collar | `--water-700` button, `--water-900` collar |
+| Brand (from `BRAND_COLOR`, default hue 237) | Primary buttons, links, focus, selection, collar | `--brand-700` button, `--brand-900` collar |
 | Woodland (hue 152) | Success | `--color-success`, `--color-success-soft` |
 | Contour (hue 70 to 85) | Warning | `--color-warning`, `--color-warning-soft` |
 | Road (hue 27) | Danger and errors | `--color-danger`, `--color-danger-soft` |
@@ -44,7 +67,7 @@ Each role switches between light and dark with `light-dark()`, following the vis
 | Pair | Contrast |
 | --- | --- |
 | Body text on ground | 7:1 |
-| White on primary button | 7.7:1 |
+| White on primary button | above 7:1 for any `BRAND_COLOR` |
 | Field border on surface (light, dark) | 4.7:1, 3.7:1 |
 | State ink on its tint | 5.4:1 or more |
 
@@ -215,12 +238,11 @@ Layout helpers: `.stack` (vertical rhythm), `.cluster` (wrapping row), `.grid-au
 
 ## Change the Look
 
-1. Edit the scales in `tokens.css`.
-2. Copy the slate and water values into `UNFOLD["COLORS"]` in `app/settings.py` so the admin matches.
-3. Update the hex copies in `templates/email/*.html`: email clients do not support CSS variables or `oklch()`.
-4. Open `/design/` in light and dark mode and check contrast.
+- **Brand color:** set `BRAND_COLOR`. Nothing else to edit.
+- **Neutrals, state colors, type, space:** edit `tokens.css`. If you change the slate scale, copy it into `UNFOLD["COLORS"]["base"]` in `app/settings.py` too, and update the slate hex values in `templates/email/*.html` (email clients support neither CSS variables nor `oklch()`).
 
-Keep the rules in `DESIGN.md` in step: take every value from a token, pair every state color with an icon, shape, or words, and keep purple and violet out of the palette.
+Then open `/design/` in light and dark mode and check contrast.
+Keep the rules in `DESIGN.md` in step: take every value from a token, and pair every state color with an icon, shape, or words.
 
 ## Refresh the Screenshots
 

@@ -48,6 +48,8 @@ make dev
 It needs no Docker and no edits: development defaults cover everything, and a random `SECRET_KEY` is generated into the gitignored `.secret_key` file.
 Setup is safe to run again.
 
+Starting a new app from this template? Set `SITE_NAME` and `BRAND_COLOR` in `.env` and the site, the admin, and email take your name and color.
+
 Want PostgreSQL, Redis, and a Mailpit inbox instead? Run `make setup-docker`, then set `DB_BACKEND=postgres` in `.env`.
 
 On Windows, run these commands inside [WSL 2](https://learn.microsoft.com/windows/wsl/install).
