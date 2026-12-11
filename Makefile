@@ -1,4 +1,4 @@
-.PHONY: help setup services services-down install sync sync-all run migrate makemigrations shell superuser test check deploy-check collectstatic clean module
+.PHONY: help setup setup-docker dev services services-down install sync sync-all run migrate makemigrations shell superuser test check deploy-check collectstatic clean module
 
 PYTHON ?= uv run python
 MANAGE ?= $(PYTHON) manage.py
@@ -24,7 +24,9 @@ endif
 help:
 	@printf '%s\n' \
 		'Common targets:' \
-		'  make setup                   Prepare .env, dependencies, services, and database' \
+		'  make setup                   Prepare .env, dependencies, and a SQLite database (no Docker)' \
+		'  make dev                     Run setup, then start the development server' \
+		'  make setup-docker            Same as setup, plus PostgreSQL, Redis, Mailpit, and Adminer' \
 		'  make services                Start local PostgreSQL, Redis, Mailpit, and Adminer' \
 		'  make services-down           Stop local services' \
 		'  make install                 Install dependencies' \
@@ -43,10 +45,21 @@ help:
 setup:
 	@[ -f .env ] || { cp .env.example .env && echo "Created .env from .env.example"; }
 	@if command -v mise >/dev/null 2>&1; then mise install; else echo "mise not found; using the Python version uv selects"; fi
+	uv sync
+	$(MANAGE) migrate
+	@printf '%s\n' '' 'Setup complete.' \
+		'  make superuser   create an admin account' \
+		'  make run         start http://127.0.0.1:$(PORT)/'
+
+dev: setup run
+
+setup-docker: setup
 	uv sync --group cache
 	$(MAKE) services
-	$(MANAGE) migrate
-	@echo "Setup complete. Run 'make superuser' to create an admin, then 'make run'."
+	@printf '%s\n' '' 'Services are running. To use them, set in .env:' \
+		'  DB_BACKEND=postgres      then run: make migrate' \
+		'  EMAIL_BACKEND=smtp       inbox at http://localhost:8025' \
+		'  CACHE_BACKEND=redis'
 
 services:
 	$(COMPOSE) up -d --wait $(LOCAL_SERVICES)
