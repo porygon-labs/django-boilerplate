@@ -10,26 +10,38 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Initialize environment variables
-# also type casting, because all the value is treated as str and specific type is required
+# Every setting below has a working development default, so a fresh clone runs
+# without editing this file. Override any of them in .env or the environment.
 env = environ.Env(
     # set casting and default values
     DEBUG=(bool, False),
+    SECRET_KEY=(str, ""),
+    TIME_ZONE=(str, "UTC"),
+    ADMIN_EMAIL=(str, ""),
+    DB_BACKEND=(str, ""),
+    SQLITE_PATH=(str, "db.sqlite3"),
+    POSTGRES_DB_NAME=(str, ""),
+    POSTGRES_USER=(str, "postgres"),
+    POSTGRES_PASSWORD=(str, ""),
+    POSTGRES_HOST=(str, "127.0.0.1"),
+    POSTGRES_PORT=(str, "5432"),
     STORAGE_PROVIDER=(str, "local"),
     AWS_S3_ENDPOINT_URL=(str, None),
     ALLOWED_HOSTS=(list, ["localhost", "127.0.0.1"]),
     CSRF_TRUSTED_ORIGINS=(list, []),
     CACHE_BACKEND=(str, "dummy"),
     CACHE_URL=(str, ""),
-    EMAIL_BACKEND=(str, "smtp"),
+    EMAIL_BACKEND=(str, "console"),
     EMAIL_HOST=(str, "localhost"),
     EMAIL_PORT=(int, 1025),
     EMAIL_HOST_USER=(str, ""),
@@ -38,14 +50,34 @@ env = environ.Env(
     EMAIL_USE_SSL=(bool, False),
     DEFAULT_FROM_EMAIL=(str, "webmaster@localhost"),
     SITE_URL=(str, "http://127.0.0.1:8000"),
+    SITE_NAME=(str, "Django Boilerplate"),
 )
 
-# reading .env file
-environ.Env.read_env(BASE_DIR / ".env")
-
-SECRET_KEY = env("SECRET_KEY")
+# Read .env (or the file named by DJANGO_ENV_FILE). Real environment variables win.
+ENV_FILE = Path(os.environ.get("DJANGO_ENV_FILE", BASE_DIR / ".env"))
+if ENV_FILE.is_file():
+    environ.Env.read_env(ENV_FILE)
 
 DEBUG = env("DEBUG")
+
+
+def development_secret_key():
+    """Create a random key once and keep it in a gitignored file, so sessions survive restarts."""
+    key_file = BASE_DIR / ".secret_key"
+    if not key_file.exists():
+        key_file.write_text(get_random_secret_key(), encoding="utf-8")
+    return key_file.read_text(encoding="utf-8").strip()
+
+
+SECRET_KEY = env("SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "SECRET_KEY is required when DEBUG=False. Generate one with: "
+            "uv run python -c 'from django.core.management.utils import "
+            "get_random_secret_key; print(get_random_secret_key())'"
+        )
+    SECRET_KEY = development_secret_key()
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
@@ -131,16 +163,34 @@ WSGI_APPLICATION = "app.wsgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": env("POSTGRES_DB_NAME"),
-        "USER": env("POSTGRES_USER"),
-        "PASSWORD": env("POSTGRES_PASSWORD"),
-        "HOST": env("POSTGRES_HOST"),
-        "PORT": env("POSTGRES_PORT"),
+# SQLite works out of the box. Set DB_BACKEND=postgres (and the POSTGRES_* values) for PostgreSQL.
+# When DB_BACKEND is unset, PostgreSQL is chosen only if POSTGRES_DB_NAME is set.
+DB_BACKEND = env("DB_BACKEND") or ("postgres" if env("POSTGRES_DB_NAME") else "sqlite")
+
+if DB_BACKEND == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / env("SQLITE_PATH"),
+        }
     }
-}
+elif DB_BACKEND == "postgres":
+    if not env("POSTGRES_DB_NAME"):
+        raise ImproperlyConfigured("POSTGRES_DB_NAME is required when DB_BACKEND=postgres.")
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": env("POSTGRES_DB_NAME"),
+            "USER": env("POSTGRES_USER"),
+            "PASSWORD": env("POSTGRES_PASSWORD"),
+            "HOST": env("POSTGRES_HOST"),
+            "PORT": env("POSTGRES_PORT"),
+        }
+    }
+else:
+    raise ImproperlyConfigured(
+        f"Unsupported DB_BACKEND: {DB_BACKEND}. Choose sqlite or postgres."
+    )
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -237,7 +287,7 @@ STATICFILES_BACKEND = (
     else "whitenoise.storage.CompressedManifestStaticFilesStorage"
 )
 
-ADMINS = [(env("ADMIN_NAME"), env("ADMIN_EMAIL"))]
+ADMINS = [env("ADMIN_EMAIL")] if env("ADMIN_EMAIL") else []
 
 EMAIL_BACKENDS = {
     "console": "django.core.mail.backends.console.EmailBackend",
@@ -261,6 +311,7 @@ EMAIL_USE_TLS = env("EMAIL_USE_TLS")
 EMAIL_USE_SSL = env("EMAIL_USE_SSL")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 SITE_URL = env("SITE_URL").rstrip("/")
+SITE_NAME = env("SITE_NAME")
 
 if email_backend == "smtp" and EMAIL_USE_TLS and EMAIL_USE_SSL:
     raise ImproperlyConfigured("EMAIL_USE_TLS and EMAIL_USE_SSL cannot both be enabled.")

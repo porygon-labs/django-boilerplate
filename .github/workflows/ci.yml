@@ -12,13 +12,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      ADMIN_NAME: CI
       ADMIN_EMAIL: ci@example.com
       DEBUG: "True"
       SECRET_KEY: ci-only-secret-key
       ALLOWED_HOSTS: localhost,127.0.0.1,testserver
       CSRF_TRUSTED_ORIGINS: http://localhost
       TIME_ZONE: UTC
+      DB_BACKEND: postgres
       POSTGRES_DB_NAME: learn_django
       POSTGRES_USER: learn_django
       POSTGRES_PASSWORD: learn_django

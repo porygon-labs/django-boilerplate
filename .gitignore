@@ -26,3 +26,6 @@ Thumbs.db
 media/
 staticfiles/
 certs/
+
+# Generated development secret key (see app/settings.py)
+.secret_key
