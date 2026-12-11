@@ -1,62 +1,15 @@
 /*
- * Design tokens. One file owns every color, size, and timing the app renders.
- * The admin (Unfold) reads the same scales from UNFOLD["COLORS"] in app/settings.py;
- * change a scale in both places together.
+ * Design tokens that are not part of the theme.
  *
- * Tier 1: literal scales (survey slate, brand, woodland, contour, road).
- * Tier 2: semantic roles that switch with the color scheme through light-dark().
- * The default palette has no purple or violet: state hues stay between 25 and 152
- * degrees and the default brand hue is 237.
+ * Colors, fonts, radius, and shadows come from the theme: Tailwind / shadcn/ui
+ * variables (--background, --foreground, --primary, --radius, ...) that base.html
+ * writes into every page from modules/core/themes/default.css, a project theme.css,
+ * and BRAND_COLOR (see modules/core/theme.py). This file adds the type scale,
+ * spacing, motion, and a few values derived from the theme.
  */
 
 :root {
   color-scheme: light dark;
-
-  /* Tier 1: survey slate, the neutral ground (hue 240, barely tinted) */
-  --slate-50: oklch(98.4% 0.003 240);
-  --slate-100: oklch(96.4% 0.005 240);
-  --slate-200: oklch(92.6% 0.008 240);
-  --slate-300: oklch(86.8% 0.012 240);
-  --slate-400: oklch(70.8% 0.018 240);
-  --slate-500: oklch(55.6% 0.022 240);
-  --slate-600: oklch(45.2% 0.024 240);
-  --slate-700: oklch(37.6% 0.024 240);
-  --slate-800: oklch(28.2% 0.022 240);
-  --slate-900: oklch(21.4% 0.02 240);
-  --slate-950: oklch(14.6% 0.016 240);
-
-  /* Tier 1: brand, the primary. Set BRAND_COLOR in .env to change it: base.html
-     overrides these values with a scale built by modules/core/theme.py. The values
-     below are that scale for the default (hue 237), used when the override is absent. */
-  --brand-50: oklch(97.4% 0.013 237.0);
-  --brand-100: oklch(94.2% 0.030 237.0);
-  --brand-200: oklch(88.6% 0.058 237.0);
-  --brand-300: oklch(80.5% 0.095 237.0);
-  --brand-400: oklch(69.5% 0.125 237.0);
-  --brand-500: oklch(59.5% 0.129 237.0);
-  --brand-600: oklch(50.5% 0.109 237.0);
-  --brand-700: oklch(43.5% 0.094 237.0);
-  --brand-800: oklch(37.0% 0.080 237.0);
-  --brand-900: oklch(31.0% 0.066 237.0);
-  --brand-950: oklch(22.0% 0.048 237.0);
-
-  /* Tier 1: state inks, named for what they mark on a survey sheet */
-  --woodland-100: oklch(95% 0.04 152);
-  --woodland-300: oklch(80% 0.11 152);
-  --woodland-600: oklch(48% 0.11 152);
-  --woodland-900: oklch(28% 0.06 152);
-  --contour-100: oklch(96% 0.045 85);
-  --contour-300: oklch(84% 0.12 80);
-  --contour-600: oklch(50% 0.1 70);
-  --contour-900: oklch(30% 0.06 65);
-  --road-100: oklch(95.5% 0.03 27);
-  --road-300: oklch(76% 0.13 27);
-  --road-600: oklch(50% 0.17 27);
-  --road-900: oklch(30% 0.09 27);
-
-  /* Tier 1: type */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Fixed scale, ratio 1.2: product UI reads at a steady size, so no fluid type */
   --text-sm: 0.8333rem;
@@ -81,55 +34,30 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Radius: controls, fields, panels. Matches UNFOLD["BORDER_RADIUS"] = 6px */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 12px;
-
   --measure: 60ch;
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Tier 2: semantic roles */
-  --color-ground: light-dark(var(--slate-50), var(--slate-950));
-  --color-surface: light-dark(white, var(--slate-900));
-  --color-surface-sunken: light-dark(var(--slate-100), oklch(11% 0.014 240));
-  --color-collar: light-dark(var(--brand-900), var(--slate-900));
-  --color-on-collar: light-dark(var(--brand-50), var(--slate-100));
-  --color-text: light-dark(var(--slate-900), var(--slate-100));
-  --color-text-muted: light-dark(var(--slate-600), var(--slate-400));
-  --color-border: light-dark(var(--slate-300), var(--slate-700));
-  /* Field and control edges need 3:1 against the ground (WCAG 1.4.11) */
-  --color-border-strong: light-dark(var(--slate-500), var(--slate-500));
-
-  --color-accent: light-dark(var(--brand-700), var(--brand-400));
-  --color-accent-hover: light-dark(var(--brand-800), var(--brand-300));
-  --color-on-accent: light-dark(white, var(--brand-950));
-  --color-accent-soft: light-dark(var(--brand-50), color-mix(in oklab, var(--brand-900) 70%, var(--slate-950)));
-  --color-link: light-dark(var(--brand-700), var(--brand-300));
-  --color-focus: light-dark(var(--brand-600), var(--brand-300));
-
-  --color-success: light-dark(var(--woodland-600), var(--woodland-300));
-  --color-success-soft: light-dark(var(--woodland-100), oklch(24% 0.04 152));
-  --color-warning: light-dark(var(--contour-600), var(--contour-300));
-  --color-warning-soft: light-dark(var(--contour-100), oklch(25% 0.04 75));
-  --color-danger: light-dark(var(--road-600), var(--road-300));
-  --color-danger-soft: light-dark(var(--road-100), oklch(25% 0.05 27));
-  --color-info: var(--color-accent);
-  --color-info-soft: var(--color-accent-soft);
-
-  --shadow-raised: 0 1px 2px oklch(20% 0.02 240 / 0.08), 0 8px 24px -8px oklch(20% 0.02 240 / 0.18);
+  /* Derived from the theme, the same way Tailwind's @theme inline does */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --primary-hover: color-mix(in oklab, var(--primary) 85%, var(--foreground));
+  --success-soft: color-mix(in oklab, var(--success) 12%, var(--background));
+  --warning-soft: color-mix(in oklab, var(--warning) 12%, var(--background));
+  --destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--background));
 }
 
-/* Windows High Contrast and other forced palettes: map roles to system colors */
+/* Windows High Contrast and other forced palettes: map roles to system colors.
+   :root:root outranks the theme's :root block, which comes later in the page. */
 @media (forced-colors: active) {
-  :root {
-    --color-accent: Highlight;
-    --color-on-accent: HighlightText;
-    --color-border: CanvasText;
-    --color-border-strong: CanvasText;
-    --color-focus: Highlight;
-    --color-link: LinkText;
+  :root:root {
+    --primary: Highlight;
+    --primary-foreground: HighlightText;
+    --border: CanvasText;
+    --input: CanvasText;
+    --ring: Highlight;
   }
 }

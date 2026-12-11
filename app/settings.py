@@ -17,7 +17,7 @@ import environ
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
-from modules.core.theme import DEFAULT_BRAND_COLOR, BrandColorError, css_scale
+from modules.core.theme import ThemeError, load_theme
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -53,7 +53,9 @@ env = environ.Env(
     DEFAULT_FROM_EMAIL=(str, "webmaster@localhost"),
     SITE_URL=(str, "http://127.0.0.1:8000"),
     SITE_NAME=(str, "Django Boilerplate"),
-    BRAND_COLOR=(str, DEFAULT_BRAND_COLOR),
+    THEME_FILE=(str, "theme.css"),
+    BRAND_COLOR=(str, ""),
+    THEME_FONT_URL=(str, ""),
 )
 
 # Read .env (or the file named by DJANGO_ENV_FILE). Real environment variables win.
@@ -317,11 +319,16 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 SITE_URL = env("SITE_URL").rstrip("/")
 SITE_NAME = env("SITE_NAME")
 
-# One value rebrands the site, the admin, and email: a hex color ("#e11d48") or a hue ("237").
+# Theme: Tailwind/shadcn-style variables drive the site, the admin, and email.
+# THEME_FILE (default theme.css in the project root) overrides modules/core/themes/default.css.
+# BRAND_COLOR swaps only the primary color: a Tailwind name ("emerald"), hex, or hue.
+# THEME_FONT_URL loads web fonts the theme names, e.g. a Google Fonts stylesheet URL.
+THEME_FILE = BASE_DIR / env("THEME_FILE")
 BRAND_COLOR = env("BRAND_COLOR")
+THEME_FONT_URL = env("THEME_FONT_URL")
 try:
-    BRAND_SCALE = css_scale(BRAND_COLOR)
-except BrandColorError as error:
+    THEME = load_theme(str(THEME_FILE), BRAND_COLOR)
+except ThemeError as error:
     raise ImproperlyConfigured(str(error)) from None
 
 if email_backend == "smtp" and EMAIL_USE_TLS and EMAIL_USE_SSL:
@@ -381,23 +388,9 @@ UNFOLD = {
     "ENVIRONMENT_TITLE_PREFIX": "[DEV] "
     if DEBUG
     else "[PROD] ",  # prefix for environment name in header
-    "BORDER_RADIUS": "6px",
+    "BORDER_RADIUS": THEME.unfold_radius(),
     "COLORS": {
-        # "base" matches the slate scale in modules/core/static/core/css/tokens.css.
-        "base": {  # survey slate
-            "50": "oklch(98.4% .003 240)",
-            "100": "oklch(96.4% .005 240)",
-            "200": "oklch(92.6% .008 240)",
-            "300": "oklch(86.8% .012 240)",
-            "400": "oklch(70.8% .018 240)",
-            "500": "oklch(55.6% .022 240)",
-            "600": "oklch(45.2% .024 240)",
-            "700": "oklch(37.6% .024 240)",
-            "800": "oklch(28.2% .022 240)",
-            "900": "oklch(21.4% .02 240)",
-            "950": "oklch(14.6% .016 240)",
-        },
-        "primary": dict(BRAND_SCALE),  # from BRAND_COLOR, see modules/core/theme.py
+        **THEME.unfold_colors(),  # "primary" and "base" scales derived from the theme
         "font": {
             "subtle-light": "var(--color-base-500)",  # text-base-500
             "subtle-dark": "var(--color-base-400)",  # text-base-400

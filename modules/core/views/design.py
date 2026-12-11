@@ -28,15 +28,12 @@ class SampleForm(forms.Form):
         return email
 
 
-SCALES = {
-    "slate": "Survey slate: neutral ground, text, borders",
-    "brand": "Brand: primary actions, links, focus, selection (BRAND_COLOR)",
-}
-STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"]
-STATES = [
-    ("woodland", "success", "Success, on"),
-    ("contour", "warning", "Warning"),
-    ("road", "danger", "Danger, error"),
+# Theme variables shown as swatches, in Tailwind / shadcn/ui names.
+SWATCHES = [
+    ("Surfaces", ["background", "card", "muted", "accent", "sidebar"]),
+    ("Text", ["foreground", "muted-foreground", "accent-foreground", "sidebar-foreground"]),
+    ("Actions and lines", ["primary", "primary-foreground", "ring", "border", "input"]),
+    ("States", ["success", "success-soft", "warning", "warning-soft", "destructive", "destructive-soft"]),
 ]
 
 
@@ -54,6 +51,16 @@ def configuration():
     ]
 
 
+def theme_source():
+    """Where the theme on this page comes from, for the reference page's intro."""
+    sources = ["modules/core/themes/default.css"]
+    if settings.THEME_FILE.is_file():
+        sources.append(settings.THEME_FILE.name)
+    if settings.BRAND_COLOR:
+        sources.append(f"BRAND_COLOR={settings.BRAND_COLOR}")
+    return sources
+
+
 def design_system(request):
     """Living reference for the design system. Available only when DEBUG=True."""
     if not settings.DEBUG:
@@ -63,8 +70,8 @@ def design_system(request):
         form.is_valid()
     return render(request, "core/design_system.html", {
         "form": form,
-        "scales": [(name, purpose, STEPS) for name, purpose in SCALES.items()],
-        "states": STATES,
+        "swatches": SWATCHES,
+        "theme_source": theme_source(),
         "configuration": configuration(),
         "type_steps": ["3xl", "2xl", "xl", "lg", "md", "sm"],
     })
