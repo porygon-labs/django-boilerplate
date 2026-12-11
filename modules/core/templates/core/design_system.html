@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load ds %}
+{% block title %}Design system{% endblock %}
+{% block nav %}
+<nav class="collar__nav" aria-label="Main">
+  <a href="{% url 'admin:index' %}">Admin</a>
+  <a href="{% url 'design_system' %}" aria-current="page">Design system</a>
+</nav>
+{% endblock %}
+{% block content %}
+<h1>Design system</h1>
+<p class="lede">Tokens and components every page in this project uses. Edit <code>modules/core/static/core/css/tokens.css</code> to change them; this page shows only when <code>DEBUG=True</code>.</p>
+
+<h2 id="configuration">Configuration in effect</h2>
+<p>What this process is running with right now. Each status mark has its own shape, so it reads without color.</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for name, value, state, meaning in configuration %}
+      <tr><td><code>{{ name }}</code></td><td>{{ value }}</td><td><span class="key key--{{ state }}">{{ meaning }}</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 id="color">Color</h2>
+<p>Restrained: a slate ground, water for actions and focus, and three state inks. Every hue sits between 25° and 245°, so there is no purple or violet. Semantic roles switch between light and dark with <code>light-dark()</code>.</p>
+{% for name, purpose, steps in scales %}
+<h3>{{ purpose }}</h3>
+<div class="swatch-row">
+  {% for step in steps %}<div class="swatch" style="--swatch: var(--{{ name }}-{{ step }})"><span>{{ step }}</span><code>--{{ name }}-{{ step }}</code></div>{% endfor %}
+</div>
+{% endfor %}
+<h3>State inks</h3>
+<div class="swatch-row">
+  {% for ink, role, label in states %}
+  <div class="swatch" style="--swatch: var(--color-{{ role }})"><span>{{ label }}</span><code>--color-{{ role }}</code></div>
+  <div class="swatch" style="--swatch: var(--color-{{ role }}-soft)"><span>{{ label }}, tint</span><code>--color-{{ role }}-soft</code></div>
+  {% endfor %}
+</div>
+
+<h2 id="type">Type</h2>
+<p>The system sans for everything, the system mono for code. A fixed scale with a 1.2 ratio: product screens read at one size on every display.</p>
+<div class="panel stack">
+  {% for step in type_steps %}
+  <div class="type-sample"><code>--text-{{ step }}</code><p style="font-size: var(--text-{{ step }})">Configure the project once, then build features.</p></div>
+  {% endfor %}
+</div>
+
+<h2 id="buttons">Buttons</h2>
+<p>One primary action per view. Secondary actions use the default button; destructive ones say what they destroy.</p>
+<div class="cluster">
+  <button type="button" class="button button--primary">Save changes</button>
+  <button type="button" class="button">Cancel</button>
+  <button type="button" class="button button--danger">Delete module</button>
+  <button type="button" class="button button--quiet">Show details</button>
+  <button type="button" class="button button--primary" aria-busy="true">Saving</button>
+  <button type="button" class="button" disabled>Unavailable</button>
+</div>
+
+<h2 id="forms">Form fields</h2>
+<p>Hints sit above the input so the keyboard never covers them. Errors appear after the user leaves a field or submits, always with text and an icon. Submit with an <code>example.com</code> address to see a server-side error.</p>
+<form method="post" class="form panel" novalidate>
+  {% csrf_token %}
+  {% include "components/form_errors.html" %}
+  {% for field in form %}{% include "components/field.html" %}{% endfor %}
+  <div class="cluster">
+    <button type="submit" class="button button--primary">Check form</button>
+    <button type="reset" class="button">Reset</button>
+  </div>
+</form>
+
+<h2 id="alerts">Alerts</h2>
+<div class="stack">
+  <div class="alert alert--info">{% icon "info" "Note" %}<p>Migrations ran against SQLite. Set <code>DB_BACKEND=postgres</code> to switch.</p></div>
+  <div class="alert alert--success">{% icon "success" "Success" %}<p>Module <code>shop</code> created with 3 files.</p></div>
+  <div class="alert alert--warning">{% icon "warning" "Warning" %}<p><code>DEBUG</code> is on. Never deploy with it.</p></div>
+  <div class="alert alert--error">{% icon "error" "Error" %}<p>Could not reach PostgreSQL at 127.0.0.1:5432. Start it with <code>make services</code>.</p></div>
+</div>
+
+<h2 id="keys">Status marks</h2>
+<p>Borrowed from map legends: a shape per state, so status survives grayscale, color blindness, and forced colors.</p>
+<div class="cluster">
+  <span class="key key--on">Running</span>
+  <span class="key key--off">Stopped</span>
+  <span class="key key--info">Queued</span>
+  <span class="key key--warning">Degraded</span>
+  <span class="key key--danger">Failed</span>
+</div>
+{% endblock %}

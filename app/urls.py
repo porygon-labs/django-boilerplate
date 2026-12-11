@@ -21,10 +21,11 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-from modules.core.views import health
+from modules.core.views import design_system, health
 
 urlpatterns = [
     path("health/", health, name="health"),
+    path("design/", design_system, name="design_system"),
     path(
         "accounts/reset/<uidb64>/<token>/",
         # Explicit names: the admin app ships registration/ templates that would win otherwise.
